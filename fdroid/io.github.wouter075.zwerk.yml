@@ -1,0 +1,60 @@
+# F-Droid-recept voor Zwerk.
+# In te dienen als metadata/io.github.wouter075.zwerk.yml in https://gitlab.com/fdroid/fdroiddata
+Categories:
+  - Weather
+License: GPL-3.0-only
+AuthorName: wouter075
+SourceCode: https://github.com/wouter075/Zwerk
+IssueTracker: https://github.com/wouter075/Zwerk/issues
+
+AutoName: Zwerk
+
+RepoType: git
+Repo: https://github.com/wouter075/Zwerk.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 11
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=armeabi-v7a
+
+  - versionName: 0.1.0
+    versionCode: 12
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=x86
+
+  - versionName: 0.1.0
+    versionCode: 13
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=arm64-v8a
+
+  - versionName: 0.1.0
+    versionCode: 14
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=x86_64
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10*%c+1
+  - 10*%c+2
+  - 10*%c+3
+  - 10*%c+4
+CurrentVersion: 0.1.0
+CurrentVersionCode: 14

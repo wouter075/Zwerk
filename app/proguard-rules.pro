@@ -8,7 +8,7 @@
 
 # kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses
--keepclassmembers @kotlinx.serialization.Serializable class nl.zwerk.** {
+-keepclassmembers @kotlinx.serialization.Serializable class io.github.wouter075.zwerk.** {
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }

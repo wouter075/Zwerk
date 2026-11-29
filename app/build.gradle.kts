@@ -16,8 +16,20 @@ val knmiDevKey: String = localProps.getProperty("knmi.apiKey", "")
 // Vaste codes per processortype; niet wijzigen na de eerste release.
 val abiCodes = mapOf("armeabi-v7a" to 1, "x86" to 2, "arm64-v8a" to 3, "x86_64" to 4)
 
+// Bouw alleen voor één processortype met -PtargetAbi=arm64-v8a (gebruikt door F-Droid).
+val targetAbi: String? = providers.gradleProperty("targetAbi").orNull?.also {
+    require(it in abiCodes) { "Onbekende targetAbi '$it', kies uit ${abiCodes.keys}" }
+}
+
+// Release-signing alleen als keystore.properties bestaat (staat niet in git).
+// Velden: storeFile, storePassword, keyAlias, keyPassword. F-Droid tekent zelf en heeft dit niet nodig.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
-    namespace = "nl.zwerk"
+    namespace = "io.github.wouter075.zwerk"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -25,11 +37,22 @@ android {
     }
 
     defaultConfig {
-        applicationId = "nl.zwerk"
+        applicationId = "io.github.wouter075.zwerk"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (!keystoreProps.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -42,6 +65,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
@@ -69,12 +93,13 @@ android {
     }
 
     // Eén APK per processortype (MapLibre bevat native code), plus een universele APK.
+    // Met -PtargetAbi alleen de APK voor dat type.
     splits {
         abi {
             isEnable = true
             reset()
-            include(*abiCodes.keys.toTypedArray())
-            isUniversalApk = true
+            if (targetAbi != null) include(targetAbi) else include(*abiCodes.keys.toTypedArray())
+            isUniversalApk = targetAbi == null
         }
     }
 }

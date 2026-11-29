@@ -1,0 +1,11 @@
+Zwerk is a rain radar for the Netherlands without ads, tracking or Google services. The app itself is in Dutch.
+
+<b>Features</b>
+<ul>
+<li>Radar map with the rain of the past hour and the forecast for the next 2 hours, as an animation</li>
+<li>Chart with the expected precipitation (mm/h) at your location, in 5-minute steps</li>
+<li>10-day weather forecast with an hourly breakdown</li>
+</ul>
+
+<b>Data sources</b>
+Radar and precipitation nowcast come directly from the Royal Netherlands Meteorological Institute (KNMI). This requires your own free KNMI API key. The daily and hourly forecast (KNMI HARMONIE model) comes from Open-Meteo and works without a key. Map: OpenFreeMap / OpenStreetMap.

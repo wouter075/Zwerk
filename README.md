@@ -6,6 +6,13 @@ Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen 
 - **Neerslaggrafiek** voor jouw locatie: hoeveel mm/u er de komende 2 uur valt, per 5 minuten.
 - **Verwachting per dag** voor 10 dagen. Tik op een dag voor het verloop per uur (temperatuur, neerslag, wind).
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_radar.png" width="200" alt="Radarkaart met neerslaggrafiek">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_verwachting_radar.png" width="200" alt="Neerslagverwachting over een uur">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_dagen.png" width="200" alt="Verwachting per dag">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_dagverloop.png" width="200" alt="Verloop per uur">
+</p>
+
 ## Databronnen
 
 | Wat | Bron | Licentie |
@@ -53,6 +60,41 @@ Voor ontwikkeling kun je je eigen key in `local.properties` zetten (dit bestand 
 ```properties
 knmi.apiKey=JOUW_KEY
 ```
+
+### Bouwen voor één processortype
+
+```bash
+./gradlew assembleRelease -PtargetAbi=arm64-v8a
+```
+
+Dit levert alleen de APK voor dat type op, zonder universele APK. F-Droid gebruikt dit om per processortype te bouwen.
+
+### Release-APK's ondertekenen
+
+Zonder signing-configuratie zijn release-APK's ongetekend. Voor eigen releases (bijvoorbeeld op GitHub) maak je eenmalig een keystore aan en zet je een `keystore.properties` in de hoofdmap van het project. Beide staan in `.gitignore`.
+
+```bash
+keytool -genkeypair -v -keystore zwerk-release.jks -alias zwerk -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```properties
+storeFile=zwerk-release.jks
+storePassword=...
+keyAlias=zwerk
+keyPassword=...
+```
+
+Bewaar de keystore en de wachtwoorden goed: zonder deze key kun je geen updates meer uitbrengen voor wie de app via GitHub heeft geïnstalleerd. F-Droid tekent zijn eigen builds en heeft deze key niet nodig.
+
+## F-Droid
+
+Het recept voor F-Droid staat in [`fdroid/io.github.wouter075.zwerk.yml`](fdroid/io.github.wouter075.zwerk.yml). Beschrijvingen, icoon en screenshots staan in `fastlane/metadata/android/` en worden door F-Droid automatisch opgepikt.
+
+Een nieuwe versie uitbrengen:
+
+1. Verhoog `versionCode` en `versionName` in `app/build.gradle.kts`.
+2. Voeg changelogs toe in `fastlane/metadata/android/*/changelogs/` voor `versionCode × 10 + 0…4`.
+3. Commit en maak een tag `vX.Y.Z`. F-Droid ziet de nieuwe tag en bouwt de versie automatisch.
 
 ## Techniek
 

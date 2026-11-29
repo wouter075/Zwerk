@@ -1,0 +1,1 @@
+First release: rain radar map, 2-hour precipitation chart and daily/hourly forecast.
