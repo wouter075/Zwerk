@@ -67,7 +67,7 @@ fun RadarScreen(
         TopAppBar(
             title = {
                 Column {
-                    Text("Buienradar")
+                    Text("Zwerk")
                     Text(
                         if (state.location.isFallback) "De Bilt (geen locatie)" else "Jouw locatie",
                         style = MaterialTheme.typography.labelMedium,
