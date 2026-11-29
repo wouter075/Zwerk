@@ -1,0 +1,1 @@
+Eerste versie: radarkaart, neerslaggrafiek voor 2 uur en verwachting per dag en per uur.

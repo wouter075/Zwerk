@@ -1,0 +1,11 @@
+Zwerk is een buienradar voor Nederland, zonder advertenties, tracking of Google-diensten.
+
+<b>Functies</b>
+<ul>
+<li>Radarkaart met de buien van het afgelopen uur en de verwachting voor de komende 2 uur, als animatie</li>
+<li>Grafiek met de verwachte neerslag (mm/u) op je locatie, per 5 minuten</li>
+<li>Weersverwachting voor 10 dagen, met het verloop per uur</li>
+</ul>
+
+<b>Databronnen</b>
+Radar en neerslagverwachting komen rechtstreeks van het KNMI. Daarvoor heb je een eigen, gratis KNMI API-key nodig. De dag- en uurverwachting (KNMI HARMONIE-model) komt van Open-Meteo en werkt zonder key. Kaart: OpenFreeMap / OpenStreetMap.

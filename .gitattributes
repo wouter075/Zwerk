@@ -1,0 +1,8 @@
+# Regeleinden in de repository altijd LF (F-Droid en CI bouwen op Linux)
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Binaire bestanden
+*.jar binary
+*.h5 binary
+*.png binary

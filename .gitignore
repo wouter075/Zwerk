@@ -1,0 +1,19 @@
+# Gradle / Android Studio
+.gradle/
+build/
+.kotlin/
+captures/
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# Lokale configuratie (bevat sdk.dir en eventueel je eigen KNMI-key)
+local.properties
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
+
+.DS_Store
