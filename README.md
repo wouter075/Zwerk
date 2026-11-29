@@ -31,9 +31,22 @@ Een geregistreerde key mag 1000 verzoeken per uur doen. Zwerk doet bij openen of
 Benodigd: JDK 17 of nieuwer en de Android SDK (compileSdk 37.1, wordt door Gradle automatisch geïnstalleerd als de licenties geaccepteerd zijn).
 
 ```bash
-./gradlew assembleDebug        # debug-APK in app/build/outputs/apk/debug/
+./gradlew assembleDebug        # debug-APK's in app/build/outputs/apk/debug/
+./gradlew assembleRelease      # release-APK's in app/build/outputs/apk/release/
 ./gradlew testDebugUnitTest    # unit-tests
 ```
+
+Er wordt per processortype een APK gebouwd (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`), plus een universele APK die op alle toestellen werkt. Een APK per processortype is ongeveer 15 MB, de universele ongeveer 50 MB. Bijna alle moderne telefoons hebben `arm64-v8a`.
+
+De `versionCode` per APK is `versionCode × 10 + ABI-code`:
+
+| APK | ABI-code |
+| --- | --- |
+| universeel | 0 |
+| armeabi-v7a | 1 |
+| x86 | 2 |
+| arm64-v8a | 3 |
+| x86_64 | 4 |
 
 Voor ontwikkeling kun je je eigen key in `local.properties` zetten (dit bestand staat niet in git). Alleen debug-builds gebruiken hem; release-builds bevatten nooit een key.
 

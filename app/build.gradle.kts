@@ -13,6 +13,9 @@ val localProps = Properties().apply {
 }
 val knmiDevKey: String = localProps.getProperty("knmi.apiKey", "")
 
+// Vaste codes per processortype; niet wijzigen na de eerste release.
+val abiCodes = mapOf("armeabi-v7a" to 1, "x86" to 2, "arm64-v8a" to 3, "x86_64" to 4)
+
 android {
     namespace = "nl.zwerk"
     compileSdk {
@@ -62,6 +65,31 @@ android {
     packaging {
         resources {
             excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/**", "**/*.so", "**/*.dylib", "**/*.dll")
+        }
+    }
+
+    // Eén APK per processortype (MapLibre bevat native code), plus een universele APK.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include(*abiCodes.keys.toTypedArray())
+            isUniversalApk = true
+        }
+    }
+}
+
+// versionCode per APK: versionCode * 10 + ABI-code (universeel = 0).
+// Zo krijgt een toestel altijd de APK die bij zijn processor past, ook na een universele installatie.
+// Dit schema is ook wat F-Droid gebruikt via VercodeOperation.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val base = output.versionCode.orNull ?: 1
+            output.versionCode.set(base * 10 + (abiCodes[abi] ?: 0))
         }
     }
 }
