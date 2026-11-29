@@ -72,7 +72,11 @@ fun RadarMap(
     LaunchedEffect(map, darkTheme) {
         val m = map ?: return@LaunchedEffect
         style = null
-        m.setStyle(Style.Builder().fromUri(if (darkTheme) STYLE_DARK else STYLE_LIGHT)) { style = it }
+        m.setStyle(Style.Builder().fromUri(if (darkTheme) STYLE_DARK else STYLE_LIGHT)) {
+            MapStyleTuning.useDutchNames(it)
+            if (darkTheme) MapStyleTuning.tuneDark(it)
+            style = it
+        }
     }
 
     val bitmap: Bitmap? = remember(renderer) { renderer?.createBitmap() }
