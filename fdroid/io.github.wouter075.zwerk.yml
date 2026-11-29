@@ -15,7 +15,7 @@ Repo: https://github.com/wouter075/Zwerk.git
 Builds:
   - versionName: 0.1.0
     versionCode: 11
-    commit: v0.1.0
+    commit: f32e1d906d31f6eef1fde0c1923f1a76456e48b5
     subdir: app
     gradle:
       - yes
@@ -24,7 +24,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 12
-    commit: v0.1.0
+    commit: f32e1d906d31f6eef1fde0c1923f1a76456e48b5
     subdir: app
     gradle:
       - yes
@@ -33,7 +33,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 13
-    commit: v0.1.0
+    commit: f32e1d906d31f6eef1fde0c1923f1a76456e48b5
     subdir: app
     gradle:
       - yes
@@ -42,7 +42,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 14
-    commit: v0.1.0
+    commit: f32e1d906d31f6eef1fde0c1923f1a76456e48b5
     subdir: app
     gradle:
       - yes
