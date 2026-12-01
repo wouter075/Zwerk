@@ -16,6 +16,10 @@ Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen 
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_dagverloop.png" width="200" alt="Verloop per uur">
 </p>
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_widget.png" width="400" alt="Widget met de neerslag voor de komende 2 uur">
+</p>
+
 ## Databronnen
 
 | Wat | Bron | Licentie |
