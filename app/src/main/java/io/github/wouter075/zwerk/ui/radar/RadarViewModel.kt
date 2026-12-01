@@ -20,6 +20,7 @@ import io.github.wouter075.zwerk.data.knmi.RadarGrid
 import io.github.wouter075.zwerk.data.knmi.RadarRepository
 import io.github.wouter075.zwerk.data.location.LocationRepository
 import io.github.wouter075.zwerk.data.settings.SettingsRepository
+import io.github.wouter075.zwerk.domain.RainPoint
 import io.github.wouter075.zwerk.domain.UserLocation
 
 data class RadarUiState(
@@ -37,6 +38,8 @@ class RadarViewModel(
     private val radar: RadarRepository,
     private val locations: LocationRepository,
     settings: SettingsRepository,
+    /** Krijgt verse neerslagpunten voor de echte locatie (voor de widget). */
+    private val onFreshRain: suspend (List<RainPoint>) -> Unit = {},
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RadarUiState())
@@ -111,6 +114,9 @@ class RadarViewModel(
                         "$reason, je ziet de laatst opgehaalde beelden."
                     },
                 )
+            }
+            if (data.staleReason == null && !location.isFallback) {
+                data.rain?.let { rain -> viewModelScope.launch { runCatching { onFreshRain(rain) } } }
             }
         } catch (e: KnmiException) {
             _state.update { it.copy(loading = false, error = e.message, needsKey = e is KnmiException.MissingKey) }

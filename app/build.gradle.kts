@@ -139,6 +139,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.maplibre)
     implementation(libs.jhdf)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
+    implementation(libs.androidx.work.runtime)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 

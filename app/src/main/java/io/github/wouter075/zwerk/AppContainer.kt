@@ -7,6 +7,8 @@ import io.github.wouter075.zwerk.data.knmi.RadarRepository
 import io.github.wouter075.zwerk.data.location.LocationRepository
 import io.github.wouter075.zwerk.data.openmeteo.ForecastRepository
 import io.github.wouter075.zwerk.data.settings.SettingsRepository
+import io.github.wouter075.zwerk.ui.widget.WidgetRainStore
+import io.github.wouter075.zwerk.ui.widget.WidgetUpdater
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -29,6 +31,10 @@ class AppContainer(context: Context) {
     val knmiApi = KnmiApi(httpClient, json)
     val radarRepository = RadarRepository(knmiApi, context.cacheDir)
     val forecastRepository = ForecastRepository(httpClient, json)
-    val locationRepository = LocationRepository(context)
     val settingsRepository = SettingsRepository(context)
+
+    // Elke echte locatie wordt bewaard, zodat de widget hem zonder achtergrondtoestemming kan gebruiken.
+    val locationRepository = LocationRepository(context) { settingsRepository.setLastLocation(it) }
+
+    val widgetUpdater = WidgetUpdater(context, WidgetRainStore(context.filesDir), radarRepository, settingsRepository)
 }

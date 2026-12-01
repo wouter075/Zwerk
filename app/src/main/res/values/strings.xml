@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Zwerk</string>
+    <string name="widget_name">Neerslag komende 2 uur</string>
+    <string name="widget_description">Regen of droog op je locatie, met grafiek</string>
 </resources>

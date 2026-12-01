@@ -45,7 +45,14 @@ fun ZwerkNavHost(container: AppContainer, darkTheme: Boolean, onRequestLocation:
 
     // ViewModels op activity-niveau, zodat ze tussen tabbladen behouden blijven.
     val radarVm: RadarViewModel = viewModel(factory = viewModelFactory {
-        initializer { RadarViewModel(container.radarRepository, container.locationRepository, container.settingsRepository) }
+        initializer {
+            RadarViewModel(
+                container.radarRepository,
+                container.locationRepository,
+                container.settingsRepository,
+                onFreshRain = container.widgetUpdater::publishFromApp,
+            )
+        }
     })
     val forecastVm: ForecastViewModel = viewModel(factory = viewModelFactory {
         initializer { ForecastViewModel(container.forecastRepository, container.locationRepository) }

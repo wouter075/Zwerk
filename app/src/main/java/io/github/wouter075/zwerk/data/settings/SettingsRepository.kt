@@ -1,18 +1,22 @@
 package io.github.wouter075.zwerk.data.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import io.github.wouter075.zwerk.BuildConfig
+import io.github.wouter075.zwerk.domain.GeoPoint
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
 class SettingsRepository(private val context: Context) {
 
     private val knmiKey = stringPreferencesKey("knmi_api_key")
+    private val lastLat = doublePreferencesKey("last_lat")
+    private val lastLon = doublePreferencesKey("last_lon")
 
     /** De key die de gebruiker zelf heeft ingevuld (leeg als er geen is). */
     val userKnmiKey: Flow<String> = context.dataStore.data.map { it[knmiKey].orEmpty() }
@@ -22,7 +26,24 @@ class SettingsRepository(private val context: Context) {
         key.ifBlank { BuildConfig.KNMI_DEV_KEY }.ifBlank { null }
     }
 
+    /**
+     * De laatste echte locatie die de app heeft bepaald, of null als die er nog niet is.
+     * De widget gebruikt deze, zodat er geen locatietoestemming op de achtergrond nodig is.
+     */
+    val lastLocation: Flow<GeoPoint?> = context.dataStore.data.map { prefs ->
+        val lat = prefs[lastLat]
+        val lon = prefs[lastLon]
+        if (lat != null && lon != null) GeoPoint(lat, lon) else null
+    }
+
     suspend fun setKnmiKey(key: String) {
         context.dataStore.edit { it[knmiKey] = key.trim() }
+    }
+
+    suspend fun setLastLocation(point: GeoPoint) {
+        context.dataStore.edit {
+            it[lastLat] = point.lat
+            it[lastLon] = point.lon
+        }
     }
 }

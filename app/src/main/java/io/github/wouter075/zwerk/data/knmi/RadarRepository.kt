@@ -83,6 +83,33 @@ class RadarRepository(
         }
     }
 
+    /**
+     * Alleen de neerslagverwachting op [location], zonder de radarbeelden van het afgelopen uur.
+     * Bedoeld voor de widget: 1 lijstverzoek plus 1 download als er een nieuw bestand is.
+     * Ruimt de cache niet op (dat doet [load]), zodat de app zijn radarbeelden houdt.
+     * Bij een netwerkfout of limiet wordt het laatst opgeslagen bestand gebruikt.
+     *
+     * @return de punten, of null als de locatie buiten het radarbeeld valt.
+     */
+    suspend fun loadRain(apiKey: String?, location: GeoPoint): List<RainPoint>? = mutex.withLock {
+        if (apiKey.isNullOrBlank()) throw KnmiException.MissingKey()
+
+        val file = try {
+            val name = api.latestFiles(KnmiDataset.NOWCAST, apiKey, 1).firstOrNull()?.filename
+                ?: throw KnmiException.NoData()
+            File(cacheDir, name).also { if (!it.exists()) api.download(KnmiDataset.NOWCAST, name, apiKey, it) }
+        } catch (e: KnmiException) {
+            if (e !is KnmiException.Network && e !is KnmiException.RateLimited) throw e
+            cachedFiles().second ?: throw e
+        }
+
+        withContext(Dispatchers.Default) {
+            val frames = RadarHdf5Parser.parse(file, location).frames
+            if (frames.isEmpty() || frames.any { it.rainAtPoint == null }) null
+            else frames.map { RainPoint(it.time, it.rainAtPoint!!) }
+        }
+    }
+
     private companion object {
         /** Nieuwe KNMI-bestanden verschijnen elke 5 minuten; vaker dan eens per minuut kijken heeft geen zin. */
         const val MIN_FETCH_INTERVAL_MS = 60_000L

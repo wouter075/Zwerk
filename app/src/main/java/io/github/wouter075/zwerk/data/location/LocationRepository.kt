@@ -22,7 +22,11 @@ import kotlin.coroutines.resume
  * Locatie via de Android [LocationManager] (geen Google Play Services).
  * Zonder toestemming of fix wordt De Bilt gebruikt.
  */
-class LocationRepository(private val context: Context) {
+class LocationRepository(
+    private val context: Context,
+    /** Wordt aangeroepen bij elke echte locatiebepaling (bijv. om hem op te slaan voor de widget). */
+    private val onFix: suspend (GeoPoint) -> Unit = {},
+) {
 
     private val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val _location = MutableStateFlow(UserLocation.FALLBACK)
@@ -41,6 +45,7 @@ class LocationRepository(private val context: Context) {
         else if (!hasPermission()) UserLocation.FALLBACK
         else _location.value // toestemming maar (nog) geen fix: houd de vorige locatie aan
         _location.value = result
+        if (fix != null) onFix(result.point)
         return result
     }
 

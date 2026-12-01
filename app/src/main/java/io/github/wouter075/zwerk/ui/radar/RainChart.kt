@@ -23,7 +23,7 @@ import java.time.Instant
 import kotlin.math.max
 
 /** Drempels zoals op de bekende buienradars: licht, matig en zwaar (mm/u). */
-private val GUIDES = listOf(0.5f to "licht", 2f to "matig", 5f to "zwaar")
+internal val RAIN_GUIDES = listOf(0.5f to "licht", 2f to "matig", 5f to "zwaar")
 
 /**
  * Staafgrafiek van de verwachte neerslag (mm/u) per 5 minuten voor de komende 2 uur.
@@ -55,7 +55,7 @@ fun RainChart(
         fun yFor(v: Float) = chartH - (v.coerceAtMost(maxValue) / maxValue) * chartH
 
         // Hulplijnen licht/matig/zwaar
-        GUIDES.forEach { (value, label) ->
+        RAIN_GUIDES.forEach { (value, label) ->
             val y = yFor(value)
             drawLine(
                 gridColor, Offset(leftPad, y), Offset(leftPad + chartW, y), strokeWidth = 1.dp.toPx(),
