@@ -7,6 +7,7 @@ Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen 
 - **Radarkaart** van Nederland met de buien van het afgelopen uur en de verwachting voor de komende 2 uur, als animatie.
 - **Neerslaggrafiek** voor jouw locatie: hoeveel mm/u er de komende 2 uur valt, per 5 minuten.
 - **Verwachting per dag** voor 10 dagen. Tik op een dag voor het verloop per uur (temperatuur, neerslag, wind).
+- **Widget** voor het startscherm: droog of regen op je locatie, en bij genoeg ruimte de neerslaggrafiek. Gebruikt de laatst bekende locatie uit de app, dus geen locatietoestemming op de achtergrond nodig.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_radar.png" width="200" alt="Radarkaart met neerslaggrafiek">
@@ -33,13 +34,14 @@ Radarbeelden komen rechtstreeks van de KNMI Open Data API. Daarvoor heeft elke g
 
 De key blijft alleen op je toestel en wordt niet meegenomen in cloud-back-ups. Zonder key werken de dag- en uurverwachting gewoon; alleen de radar en de neerslaggrafiek ontbreken dan.
 
-Een geregistreerde key mag 1000 verzoeken per uur doen. Zwerk doet bij openen of verversen ongeveer 2 verzoeken plus 1 per nieuw radarbeeld, en downloadt alleen bestanden die nog niet in de cache staan (radarbeeld ±170 kB, verwachting ±1,8 MB).
+Een geregistreerde key mag 1000 verzoeken per uur doen. Zwerk doet bij openen of verversen ongeveer 2 verzoeken plus 1 per nieuw radarbeeld, en downloadt alleen bestanden die nog niet in de cache staan (radarbeeld ±170 kB, verwachting ±1,8 MB). De widget ververst elk kwartier met 1 verzoek plus 1 download als er een nieuwe verwachting is.
 
 ## Techniek
 
 - Kotlin, Jetpack Compose (Material 3), minSdk 26
 - [MapLibre Native](https://maplibre.org) voor de kaart, [jHDF](https://github.com/jamesmudd/jhdf) voor de KNMI HDF5-bestanden
 - OkHttp, kotlinx.serialization, DataStore
+- Jetpack Glance en WorkManager voor de widget
 - Locatie via Android `LocationManager` (geen Google Play Services)
 
 De KNMI-radar staat in een polair-stereografisch grid van 700×765 km. `RadarOverlayRenderer` projecteert dat per pixel naar Web Mercator, zodat de overlay precies op de kaart valt.

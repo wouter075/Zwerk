@@ -5,6 +5,7 @@ Zwerk is a rain radar for the Netherlands without ads, tracking or Google servic
 <li>Radar map with the rain of the past hour and the forecast for the next 2 hours, as an animation</li>
 <li>Chart with the expected precipitation (mm/h) at your location, in 5-minute steps</li>
 <li>10-day weather forecast with an hourly breakdown</li>
+<li>Home screen widget with the precipitation for the next 2 hours</li>
 </ul>
 
 <b>Data sources</b>

@@ -5,6 +5,7 @@ Zwerk is een buienradar voor Nederland, zonder advertenties, tracking of Google-
 <li>Radarkaart met de buien van het afgelopen uur en de verwachting voor de komende 2 uur, als animatie</li>
 <li>Grafiek met de verwachte neerslag (mm/u) op je locatie, per 5 minuten</li>
 <li>Weersverwachting voor 10 dagen, met het verloop per uur</li>
+<li>Widget voor het startscherm met de neerslag voor de komende 2 uur</li>
 </ul>
 
 <b>Databronnen</b>
