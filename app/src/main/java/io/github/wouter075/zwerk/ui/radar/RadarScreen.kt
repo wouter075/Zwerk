@@ -1,5 +1,6 @@
 package io.github.wouter075.zwerk.ui.radar
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,11 +37,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import io.github.wouter075.zwerk.R
 import io.github.wouter075.zwerk.data.knmi.RainLevels
 import io.github.wouter075.zwerk.ui.common.formatClock
 import java.time.Duration
@@ -66,13 +71,21 @@ fun RadarScreen(
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = {
-                Column {
-                    Text("Zwerk")
-                    Text(
-                        if (state.location.isFallback) "De Bilt (geen locatie)" else "Jouw locatie",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.zwerk_symbol),
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
                     )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Zwerk")
+                        Text(
+                            if (state.location.isFallback) "De Bilt (geen locatie)" else "Jouw locatie",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             },
             actions = {
