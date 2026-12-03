@@ -85,6 +85,42 @@ Builds:
     gradleprops:
       - targetAbi=x86_64
 
+  - versionName: 0.3.0
+    versionCode: 31
+    commit: bb701e03ce9678c5ae711f4681a1a21d35805edb
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=armeabi-v7a
+
+  - versionName: 0.3.0
+    versionCode: 32
+    commit: bb701e03ce9678c5ae711f4681a1a21d35805edb
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=x86
+
+  - versionName: 0.3.0
+    versionCode: 33
+    commit: bb701e03ce9678c5ae711f4681a1a21d35805edb
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=arm64-v8a
+
+  - versionName: 0.3.0
+    versionCode: 34
+    commit: bb701e03ce9678c5ae711f4681a1a21d35805edb
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - targetAbi=x86_64
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 VercodeOperation:
@@ -92,5 +128,5 @@ VercodeOperation:
   - 10*%c+2
   - 10*%c+3
   - 10*%c+4
-CurrentVersion: 0.2.0
-CurrentVersionCode: 24
+CurrentVersion: 0.3.0
+CurrentVersionCode: 34
