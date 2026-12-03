@@ -3,6 +3,10 @@ package io.github.wouter075.zwerk.ui.widget
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import io.github.wouter075.zwerk.data.knmi.KnmiException
@@ -10,6 +14,7 @@ import io.github.wouter075.zwerk.data.knmi.RadarRepository
 import io.github.wouter075.zwerk.data.settings.SettingsRepository
 import io.github.wouter075.zwerk.domain.RainPoint
 import io.github.wouter075.zwerk.domain.UserLocation
+import io.github.wouter075.zwerk.domain.WidgetStyle
 import java.time.Instant
 
 /** Haalt de gegevens voor de widget op, bewaart ze en tekent de widget opnieuw. */
@@ -19,7 +24,22 @@ class WidgetUpdater(
     private val radar: RadarRepository,
     private val settings: SettingsRepository,
 ) {
-    fun snapshot(): WidgetSnapshot? = store.read()
+    private val _snapshots = MutableStateFlow<WidgetSnapshot?>(null)
+
+    /** Live, want Glance draait provideGlance niet opnieuw zolang een widgetsessie nog loopt. */
+    val snapshots: StateFlow<WidgetSnapshot?> = _snapshots.asStateFlow()
+    val style: Flow<WidgetStyle> = settings.widgetStyle
+
+    /** Leest de opgeslagen gegevens in [snapshots], als er nog niets nieuwers in staat. */
+    suspend fun loadSaved() {
+        if (_snapshots.value == null) {
+            val saved = withContext(Dispatchers.IO) { store.read() }
+            _snapshots.compareAndSet(null, saved)
+        }
+    }
+
+    /** Tekent de widget opnieuw, zonder iets op te halen. */
+    suspend fun redraw() = RainWidget().updateAll(context)
 
     /** Volledige verversing, voor de worker en de ververs-knop. */
     suspend fun refresh() {
@@ -53,6 +73,7 @@ class WidgetUpdater(
 
     private suspend fun publish(snapshot: WidgetSnapshot) {
         withContext(Dispatchers.IO) { store.write(snapshot) }
-        RainWidget().updateAll(context)
+        _snapshots.value = snapshot
+        redraw()
     }
 }

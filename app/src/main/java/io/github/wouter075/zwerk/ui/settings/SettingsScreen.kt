@@ -21,20 +21,26 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -52,13 +58,35 @@ import io.github.wouter075.zwerk.data.knmi.KnmiApi
 import io.github.wouter075.zwerk.data.knmi.KnmiDataset
 import io.github.wouter075.zwerk.data.knmi.KnmiException
 import io.github.wouter075.zwerk.data.settings.SettingsRepository
+import io.github.wouter075.zwerk.domain.WidgetStyle
+import io.github.wouter075.zwerk.domain.WidgetTextColor
+import kotlin.math.roundToInt
 
 class SettingsViewModel(
     private val settings: SettingsRepository,
     private val knmi: KnmiApi,
+    /** Tekent de widget opnieuw na een wijziging. */
+    private val redrawWidget: suspend () -> Unit,
 ) : ViewModel() {
     val savedKey: StateFlow<String?> = settings.userKnmiKey
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val widgetStyle: StateFlow<WidgetStyle> = settings.widgetStyle
+        .stateIn(viewModelScope, SharingStarted.Eagerly, WidgetStyle())
+
+    fun setWidgetTransparency(percent: Int) {
+        viewModelScope.launch {
+            settings.setWidgetTransparency(percent)
+            redrawWidget()
+        }
+    }
+
+    fun setWidgetTextColor(color: WidgetTextColor) {
+        viewModelScope.launch {
+            settings.setWidgetTextColor(color)
+            redrawWidget()
+        }
+    }
 
     private val _checkResult = MutableStateFlow<String?>(null)
     val checkResult: StateFlow<String?> = _checkResult.asStateFlow()
@@ -134,6 +162,11 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 }
             }
 
+            val widgetStyle by viewModel.widgetStyle.collectAsStateWithLifecycle()
+            Section("Widget") {
+                WidgetSettings(widgetStyle, viewModel::setWidgetTransparency, viewModel::setWidgetTextColor)
+            }
+
             Section("Privacy") {
                 Text(
                     "Zwerk bevat geen advertenties, geen tracking en geen analytics. Je locatie wordt alleen " +
@@ -164,6 +197,46 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WidgetSettings(
+    style: WidgetStyle,
+    onTransparency: (Int) -> Unit,
+    onTextColor: (WidgetTextColor) -> Unit,
+) {
+    var value by remember(style.transparency) { mutableFloatStateOf(style.transparency.toFloat()) }
+    val percent = value.roundToInt()
+    Text("Doorzichtigheid: $percent%", style = MaterialTheme.typography.bodyMedium)
+    Slider(
+        value = value,
+        onValueChange = { value = it },
+        onValueChangeFinished = { onTransparency(value.roundToInt()) },
+        valueRange = 0f..100f,
+        steps = 9, // per 10%
+        modifier = Modifier.semantics { contentDescription = "Doorzichtigheid van de widget" },
+    )
+    if (percent >= WidgetStyle.SEE_THROUGH_FROM) {
+        Text("Tekstkleur", style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                WidgetTextColor.THEME to "Automatisch",
+                WidgetTextColor.LIGHT to "Licht",
+                WidgetTextColor.DARK to "Donker",
+            ).forEach { (color, label) ->
+                FilterChip(
+                    selected = style.textColor == color,
+                    onClick = { onTextColor(color) },
+                    label = { Text(label) },
+                )
+            }
+        }
+        Text(
+            "Automatisch volgt het lichte of donkere thema van je telefoon.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

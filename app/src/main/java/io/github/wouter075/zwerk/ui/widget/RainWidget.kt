@@ -3,6 +3,9 @@ package io.github.wouter075.zwerk.ui.widget
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -38,12 +41,14 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.flow.first
 import io.github.wouter075.zwerk.MainActivity
 import io.github.wouter075.zwerk.R
 import io.github.wouter075.zwerk.ZwerkApp
 import io.github.wouter075.zwerk.domain.RainPoint
+import io.github.wouter075.zwerk.domain.WidgetStyle
+import io.github.wouter075.zwerk.domain.WidgetTextColor
 import io.github.wouter075.zwerk.ui.common.formatClock
 import io.github.wouter075.zwerk.ui.radar.rainSummary
 import java.time.Instant
@@ -56,9 +61,12 @@ class RainWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val updater = (context.applicationContext as ZwerkApp).container.widgetUpdater
-        val snapshot = withContext(Dispatchers.IO) { updater.snapshot() }
+        updater.loadSaved()
+        val firstStyle = updater.style.first()
         provideContent {
-            GlanceTheme { WidgetContent(snapshot) }
+            val snapshot by updater.snapshots.collectAsState()
+            val style by updater.style.collectAsState(firstStyle)
+            GlanceTheme { WidgetContent(snapshot, style) }
         }
     }
 
@@ -70,16 +78,34 @@ class RainWidget : GlanceAppWidget() {
         private val GAP = 6.dp
 
         @Composable
-        private fun WidgetContent(snapshot: WidgetSnapshot?) {
+        private fun WidgetContent(snapshot: WidgetSnapshot?, style: WidgetStyle) {
             val context = LocalContext.current
             val size = LocalSize.current
             val now = Instant.now()
             val points = snapshot?.let { visiblePoints(it.rainPoints(), now) }.orEmpty()
             val (title, detail) = texts(snapshot, points)
 
+            val dark = context.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            val themeBackground = GlanceTheme.colors.widgetBackground
+            val background = if (style.transparency == 0) {
+                themeBackground
+            } else {
+                ColorProvider(themeBackground.getColor(context).copy(alpha = 1f - style.transparency / 100f))
+            }
+            val custom = when (style.effectiveTextColor) {
+                WidgetTextColor.THEME -> null
+                WidgetTextColor.LIGHT -> ColorProvider(Color.White)
+                WidgetTextColor.DARK -> ColorProvider(Color.Black)
+            }
+            val titleColor = custom ?: GlanceTheme.colors.onSurface
+            // Op een achtergrondfoto is de gewone grijstint te zwak.
+            val detailColor = custom
+                ?: if (style.isSeeThrough) GlanceTheme.colors.onSurface else GlanceTheme.colors.onSurfaceVariant
+
             Column(
                 GlanceModifier.fillMaxSize()
-                    .background(GlanceTheme.colors.widgetBackground)
+                    .background(background)
                     .cornerRadius(16.dp)
                     .padding(PADDING)
                     .clickable(actionStartActivity<MainActivity>()),
@@ -96,7 +122,7 @@ class RainWidget : GlanceAppWidget() {
                             title,
                             maxLines = 1,
                             style = TextStyle(
-                                color = GlanceTheme.colors.onSurface,
+                                color = titleColor,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                             ),
@@ -105,14 +131,14 @@ class RainWidget : GlanceAppWidget() {
                             Text(
                                 detail,
                                 maxLines = 1,
-                                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
+                                style = TextStyle(color = detailColor, fontSize = 11.sp),
                             )
                         }
                     }
                     Image(
                         ImageProvider(R.drawable.ic_widget_refresh),
                         contentDescription = "Vernieuwen",
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
+                        colorFilter = ColorFilter.tint(detailColor),
                         modifier = GlanceModifier.size(32.dp).padding(6.dp).clickable(actionRunCallback<RefreshAction>()),
                     )
                 }
@@ -121,9 +147,11 @@ class RainWidget : GlanceAppWidget() {
                 if (points.isNotEmpty() && size.height >= MIN_HEIGHT_FOR_CHART && chartHeight > 24.dp) {
                     Spacer(GlanceModifier.height(GAP))
                     val chartWidth = size.width - PADDING * 2
-                    val dark = context.resources.configuration.uiMode and
-                        Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-                    val bitmap = RainChartBitmap.draw(context, points, chartWidth.value, chartHeight.value, dark)
+                    val bitmap = RainChartBitmap.draw(
+                        context, points, chartWidth.value, chartHeight.value,
+                        lightText = style.lightText(dark),
+                        highContrast = style.isSeeThrough,
+                    )
                     Image(
                         ImageProvider(bitmap),
                         contentDescription = "Grafiek met verwachte neerslag",

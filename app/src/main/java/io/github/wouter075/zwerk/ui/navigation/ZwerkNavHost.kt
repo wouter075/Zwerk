@@ -58,7 +58,7 @@ fun ZwerkNavHost(container: AppContainer, darkTheme: Boolean, onRequestLocation:
         initializer { ForecastViewModel(container.forecastRepository, container.locationRepository) }
     })
     val settingsVm: SettingsViewModel = viewModel(factory = viewModelFactory {
-        initializer { SettingsViewModel(container.settingsRepository, container.knmiApi) }
+        initializer { SettingsViewModel(container.settingsRepository, container.knmiApi, container.widgetUpdater::redraw) }
     })
 
     fun openTab(tab: Tab) {

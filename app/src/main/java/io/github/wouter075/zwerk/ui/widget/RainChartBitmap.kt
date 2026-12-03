@@ -24,7 +24,15 @@ internal object RainChartBitmap {
     private const val MAX_HEIGHT_PX = 700f
     private const val RAIN_BLUE = 0xFF2E86E0.toInt()
 
-    fun draw(context: Context, points: List<RainPoint>, widthDp: Float, heightDp: Float, dark: Boolean): Bitmap {
+    /** @param highContrast sterkere lijnen en labels, voor als de achtergrondfoto erdoorheen schijnt. */
+    fun draw(
+        context: Context,
+        points: List<RainPoint>,
+        widthDp: Float,
+        heightDp: Float,
+        lightText: Boolean,
+        highContrast: Boolean,
+    ): Bitmap {
         val metrics = context.resources.displayMetrics
         // Pixels per dp, begrensd zodat de bitmap klein blijft (widgets hebben een geheugenlimiet).
         val scale = min(metrics.density, min(MAX_WIDTH_PX / widthDp, MAX_HEIGHT_PX / heightDp))
@@ -35,8 +43,16 @@ internal object RainChartBitmap {
         if (points.isEmpty()) return bitmap
         val canvas = Canvas(bitmap)
 
-        val labelColor = if (dark) 0xFFC4C7C5.toInt() else 0xFF5F6368.toInt()
-        val gridColor = if (dark) 0x40FFFFFF else 0x33000000
+        val labelColor = when {
+            highContrast -> if (lightText) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+            lightText -> 0xFFC4C7C5.toInt()
+            else -> 0xFF5F6368.toInt()
+        }
+        val gridColor = when {
+            highContrast -> if (lightText) 0xB3FFFFFF.toInt() else 0xB3000000.toInt()
+            lightText -> 0x40FFFFFF
+            else -> 0x33000000
+        }
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = labelColor; textSize = dp(10f) * fontScale }
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gridColor; strokeWidth = dp(1f) }
         val dashed = Paint(line).apply { pathEffect = DashPathEffect(floatArrayOf(dp(3f), dp(3f)), 0f) }

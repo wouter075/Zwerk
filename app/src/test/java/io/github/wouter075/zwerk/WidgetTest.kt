@@ -1,6 +1,8 @@
 package io.github.wouter075.zwerk
 
 import io.github.wouter075.zwerk.domain.RainPoint
+import io.github.wouter075.zwerk.domain.WidgetStyle
+import io.github.wouter075.zwerk.domain.WidgetTextColor
 import io.github.wouter075.zwerk.ui.radar.rainSummary
 import io.github.wouter075.zwerk.ui.widget.WidgetRainStore
 import io.github.wouter075.zwerk.ui.widget.WidgetSnapshot
@@ -44,6 +46,14 @@ class WidgetTest {
         val visible = visiblePoints(points, start.plus(Duration.ofMinutes(40)))
         // Het tijdvak van 12:40 heeft al regen.
         assertTrue(rainSummary(visible).startsWith("Het blijft"))
+    }
+
+    @Test
+    fun `tekstkleur telt pas vanaf 50 procent doorzichtigheid`() {
+        assertEquals(false, WidgetStyle(40, WidgetTextColor.LIGHT).lightText(darkTheme = false))
+        assertEquals(true, WidgetStyle(50, WidgetTextColor.LIGHT).lightText(darkTheme = false))
+        assertEquals(false, WidgetStyle(50, WidgetTextColor.DARK).lightText(darkTheme = true))
+        assertEquals(true, WidgetStyle(100, WidgetTextColor.THEME).lightText(darkTheme = true))
     }
 
     @Test
