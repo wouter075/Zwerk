@@ -7,7 +7,7 @@ Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen 
 - **Radarkaart** van Nederland met de buien van het afgelopen uur en de verwachting voor de komende 2 uur, als animatie.
 - **Neerslaggrafiek** voor jouw locatie: hoeveel mm/u er de komende 2 uur valt, per 5 minuten.
 - **Verwachting per dag** voor 10 dagen. Tik op een dag voor het verloop per uur (temperatuur, neerslag, wind).
-- **Widget** voor het startscherm: droog of regen op je locatie, en bij genoeg ruimte de neerslaggrafiek. Gebruikt de laatst bekende locatie uit de app, dus geen locatietoestemming op de achtergrond nodig.
+- **Widget** voor het startscherm: droog of regen op je locatie, en bij genoeg ruimte de neerslaggrafiek. Doorzichtigheid en tekstkleur zijn instelbaar. Gebruikt de laatst bekende locatie uit de app, dus geen locatietoestemming op de achtergrond nodig.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_radar.png" width="200" alt="Radarkaart met neerslaggrafiek">

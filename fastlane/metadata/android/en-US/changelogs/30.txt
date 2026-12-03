@@ -1,0 +1,1 @@
+New: make the widget transparent and choose its text colour (Instellingen → Widget).
