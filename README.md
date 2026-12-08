@@ -2,7 +2,7 @@
   <img src="img/logo_text.jpg" width="600" alt="Zwerk – buienradar alternatief">
 </p>
 
-Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen Google Play Services.
+Een open-source buienradar voor Android. Geen advertenties, geen tracking, geen Google Play Services. Website: [zwerk.app](https://zwerk.app).
 
 - **Radarkaart** van Nederland met de buien van het afgelopen uur en de verwachting voor de komende 2 uur, als animatie.
 - **Neerslaggrafiek** voor jouw locatie: hoeveel mm/u er de komende 2 uur valt, per 5 minuten.
