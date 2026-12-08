@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -33,6 +35,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,12 +50,16 @@ import io.github.wouter075.zwerk.domain.HourForecast
 import io.github.wouter075.zwerk.domain.beaufort
 import io.github.wouter075.zwerk.domain.compassDirection
 import io.github.wouter075.zwerk.domain.weatherDescription
+import io.github.wouter075.zwerk.ui.common.AMSTERDAM
 import io.github.wouter075.zwerk.ui.common.formatDayLong
 import io.github.wouter075.zwerk.ui.common.formatMm
 import io.github.wouter075.zwerk.ui.common.formatTemp
 import io.github.wouter075.zwerk.ui.common.weatherIcon
 import io.github.wouter075.zwerk.ui.theme.RainBlue
 import io.github.wouter075.zwerk.ui.theme.TempOrange
+import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.LocalDateTime
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -182,19 +189,59 @@ private fun HourRow(hour: HourForecast) {
     }
 }
 
+/**
+ * Waar [now] valt in [hours], als (fractionele) index: uur i staat midden in slot i.
+ * Null als [now] buiten de grafiek valt, bijvoorbeeld op een andere dag.
+ */
+internal fun nowFraction(hours: List<HourForecast>, now: LocalDateTime): Float? {
+    if (hours.isEmpty()) return null
+    val minutes = Duration.between(hours.first().time, now).toMinutes()
+    val fraction = minutes / 60f
+    // Tot een half uur na het laatste uur valt de lijn nog binnen de grafiek.
+    return fraction.takeIf { it >= 0f && it <= hours.size - 0.5f }
+}
+
 /** Temperatuur als lijn, neerslag als staven, per uur. */
 @Composable
 private fun HourlyChart(hours: List<HourForecast>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val nowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
     val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
+    val nowLabelStyle = TextStyle(fontSize = 10.sp, color = nowColor, fontWeight = FontWeight.Medium)
 
-    Canvas(modifier.semantics { contentDescription = "Grafiek van temperatuur en neerslag per uur" }) {
+    // De huidige tijd, elke minuut bijgewerkt zodat de nu-lijn meeschuift.
+    val now by produceState(LocalDateTime.now(AMSTERDAM)) {
+        while (true) {
+            delay(60_000L - System.currentTimeMillis() % 60_000L)
+            value = LocalDateTime.now(AMSTERDAM)
+        }
+    }
+    val nowAt = nowFraction(hours, now)
+    val description = "Grafiek van temperatuur en neerslag per uur" +
+        (nowAt?.let { ", nu %02d:%02d".format(now.hour, now.minute) } ?: "")
+
+    Canvas(modifier.semantics { contentDescription = description }) {
         val bottomPad = 16.dp.toPx()
         val topPad = 14.dp.toPx()
         val chartH = size.height - bottomPad - topPad
         val slot = size.width / hours.size
+
+        // Nu-markering: dunne stippellijn met een klein label, achter de rest.
+        if (nowAt != null) {
+            val x = slot / 2 + nowAt * slot
+            drawLine(
+                nowColor,
+                Offset(x, topPad),
+                Offset(x, topPad + chartH),
+                strokeWidth = 1.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
+            )
+            val layout = measurer.measure("nu", nowLabelStyle)
+            val lx = (x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width)
+            drawText(layout, topLeft = Offset(lx, topPad - layout.size.height))
+        }
 
         // Neerslagstaven, schaal minimaal 2 mm per uur.
         val maxRain = max(2.0, hours.maxOf { it.precipitationMm ?: 0.0 })
