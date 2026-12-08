@@ -149,6 +149,11 @@ h3 { font-size: 1.15rem; margin: 0 0 .35rem; }
 .callout p { margin: 0; }
 .callout p + p { margin-top: .6rem; }
 
+/* Naam */
+.name { text-align: center; max-width: 40em; }
+.name p { font-size: 1.15rem; color: var(--muted); margin: 0 0 1rem; }
+.name dfn { font-style: normal; font-weight: 700; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
 /* Sources */
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .97rem; }
